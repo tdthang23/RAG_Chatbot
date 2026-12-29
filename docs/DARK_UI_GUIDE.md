@@ -1,11 +1,11 @@
-# Giao diện TMU Assist — Dark Mode (E0)
+# Giao diện Edu Assist — Dark Mode (E0)
 
-Bản demo dành cho báo cáo thực tập, được chuyển từ giao diện sáng sang dark mode theo phương án thiết kế đã chọn.
+Giao diện Dark Mode hỗ trợ sinh viên tra cứu văn bản Bộ GD&ĐT, không gắn với một trường cụ thể.
 
 ## Thiết kế
 
 - Nền chính: `#101114`; sidebar: `#17191D`; thẻ tài liệu `#232529`.
-- Điểm nhấn xanh lá dịu `#ADDDA2` (green/sage) cho nút, nhãn nguồn và trạng thái.
+- Điểm nhấn xanh dương dịu `#A9CCFF` cho nút, nhãn nguồn và trạng thái.
 - Bố cục desktop: Sidebar lịch sử | Hội thoại | Panel bằng chứng.
 - Bố cục mobile: Dồn hội thoại và nguồn theo một cột; sidebar tự thu gọn theo Streamlit.
 - Màn hình chào: câu giới thiệu lớn + 3 câu hỏi gợi ý có thể nhấn.
@@ -16,7 +16,7 @@ Bản demo dành cho báo cáo thực tập, được chuyển từ giao diện 
 
 - `.streamlit/config.toml`: theme tối.
 - `assets/dark.css`: giao diện và responsive CSS.
-- `assets/tmu-mark.png`: logo T tối giản trong khung bo góc.
+- Biểu tượng mũ tốt nghiệp 🎓 thay logo T của phiên bản TMU.
 - `src/tmu_e0/ui.py`: trải nghiệm chat, lịch sử phiên, gợi ý, thẻ bằng chứng.
 - `tests/test_dark_ui.py`: test offline cho trạng thái hội thoại và assets.
 - `pyproject.toml`: Streamlit tối thiểu phiên bản 1.48.
@@ -24,7 +24,7 @@ Bản demo dành cho báo cáo thực tập, được chuyển từ giao diện 
 ## Chạy
 
 ```powershell
-cd D:\CodeCung\TMU_E0_Internship_Chatbot_Dark
+cd D:\CodeCung\RAG_Chatbot
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[all,test]"
 python -m pytest tests -q
@@ -39,7 +39,7 @@ python -m tmu_e0 index
 python -m tmu_e0 doctor
 ```
 
-Tài liệu gốc nằm ở `data/raw/`. Các mô hình vẫn được tải/cài ngoài file ZIP.
+Tài liệu gốc do Bộ GD&ĐT ban hành nằm ở `data/raw/`; xem README để rà soát các tệp bị loại. Các mô hình vẫn được tải/cài ngoài file ZIP.
 
 ## Giới hạn cần trình bày đúng trong báo cáo
 

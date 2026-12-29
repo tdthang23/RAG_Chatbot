@@ -1,0 +1,45 @@
+{
+  "dataset": "qa_moet_100.jsonl",
+  "version": "1.0-pilot",
+  "status": "draft_corpus_grounded",
+  "corpus_file": "data/processed/passages.jsonl",
+  "source_uploaded_name": "passages(2).jsonl",
+  "corpus_file_sha256": "46b5f15c614473d18abb3f7f68cd454c9d0e443891c84b50e18f09a4305d5255",
+  "corpus_passages": 4455,
+  "corpus_documents": 71,
+  "qa_count": 100,
+  "dataset_sha256": "8df0934e35a80c49b4fe4b65ecf6315e8d0fb79f24eb07e9e825a175466d5d69",
+  "unique_gold_passages": 63,
+  "answerable_count": 90,
+  "topic_counts": {
+    "Đào tạo đại học": 35,
+    "Tuyển sinh": 22,
+    "Nghiên cứu khoa học": 13,
+    "Chuẩn chương trình đào tạo": 4,
+    "Đào tạo từ xa": 9,
+    "Công nhận văn bằng nước ngoài": 11,
+    "Đào tạo sau đại học": 4,
+    "Ngoài phạm vi": 2
+  },
+  "question_type_counts": {
+    "factoid": 31,
+    "list": 9,
+    "condition": 22,
+    "missing_specific": 8,
+    "scenario": 15,
+    "version": 6,
+    "comparison": 4,
+    "out_of_scope": 2,
+    "multi_passage": 3
+  },
+  "gold_documents": [
+    "06/2026/TT-BGDĐT",
+    "08/2021/TT-BGDĐT",
+    "26/2021/TT-BGDĐT",
+    "28/2023/TT-BGDĐT",
+    "53/2026/TT-BGDĐT",
+    "54/2026/TT-BGDĐT",
+    "65/2026/TT-BGDĐT"
+  ],
+  "seed": 20261230
+}

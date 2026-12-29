@@ -28,27 +28,26 @@ def _issuer_normalized(s: str) -> str:
 
 
 def _extract_issuer(text: str, header_lines: list[str]) -> str | None:
-    """TMU always wins when mentioned; other agencies prefer header evidence.
+    """Use heading evidence, never a mention in the body as proof of issuance.
 
-    This is the explicit project heuristic, not a verified legal-authority
-    classifier. The manual verification status remains unchanged.
+    A ministry heading followed by a university heading may indicate the parent
+    authority, not the issuer. Ambiguous headings require manual review.
     """
-    all_text = _issuer_normalized(text)
-    if re.search(r"\btruong dai hoc thuong mai\b", all_text):
+    heading_lines = []
+    for line in header_lines[:14]:
+        if re.match(r"^\s*số\s*:", line, re.I):
+            break
+        heading_lines.append(line)
+    header = _issuer_normalized("\n".join(heading_lines))
+    if re.search(r"\btruong dai hoc thuong mai\b", header):
         return TMU_ISSUER
-
-    header = _issuer_normalized("\n".join(header_lines[:14]))
-    other_issuers = (
-        (r"\bbo giao duc va dao tao\b", MOET_ISSUER),
-        (r"\bquoc hoi\b", NA_ISSUER),
-    )
-    # Only when TMU is absent: prefer a ministry/assembly named in the header.
-    for candidate_text in (header, all_text):
-        for pattern, name in other_issuers:
-            if re.search(pattern, candidate_text):
-                return name
+    if re.search(r"\b(truong dai hoc|hoc vien|dai hoc quoc gia|dai hoc vung|cao dang|so giao duc)\b", header):
+        return None
+    if re.search(r"\bbo giao duc va dao tao\b", header):
+        return MOET_ISSUER
+    if re.search(r"\bquoc hoi\b", header):
+        return NA_ISSUER
     return None
-
 
 
 # Recognize school years with or without spaces around the dash.
@@ -152,10 +151,6 @@ def merge_reviewed_metadata(auto: dict, registry: dict[str, dict], relative_file
     allowed = {"document_number", "title", "issuer", "issued_date", "effective_from", "effective_to", "effective_academic_year", "applicable_cohorts", "applicable_programs", "replaces", "verification_status", "source_url"}
     for field, value in matched.items():
         if field in allowed and value:
-            # Keep the requested TMU-first rule even if an older CSV record
-            # still contains the ministry as issuer for a TMU document.
-            if field == "issuer" and auto.get("issuer") == TMU_ISSUER:
-                continue
             if field in ("applicable_cohorts", "applicable_programs", "replaces"):
                 merged[field] = _split_list(value)
             else:

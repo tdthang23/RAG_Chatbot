@@ -12,23 +12,29 @@ class E0Engine:
         if not (0 < self.top_k <= self.candidate_k):
             raise ValueError("top_k phải dương và không vượt candidate_k")
 
-    def ask(self, question: str) -> dict:
+    def retrieve_context(self, question: str) -> tuple[list[dict], list[dict]]:
         question = str(question).strip()
         if not question:
             raise ValueError("Câu hỏi không được để trống")
-        start = perf_counter()
         candidates = self.retriever.retrieve(question, self.candidate_k)
-        retrieved_at = perf_counter()
         evidence = candidates[:self.top_k]
         # If a list exceeded chunk budget, retrieve its neighbouring parts
         # from the same semantic group before asking the LLM.
         if hasattr(self.retriever, "expand_evidence"):
             evidence = self.retriever.expand_evidence(evidence)
+        return candidates, evidence
+
+    def ask(self, question: str) -> dict:
+        question = str(question).strip()
+        start = perf_counter()
+        candidates, evidence = self.retrieve_context(question)
+        retrieved_at = perf_counter()
         response = self.llm.ask_with_evidence(question, evidence)
         finished_at = perf_counter()
         return {
             "question": question,
             "answer": response.text,
+            "ranked_candidate_ids": [p["passage_id"] for p in candidates],
             "evidence_ids": [p["passage_id"] for p in evidence],
             "sources": [
                 {"passage_id": p["passage_id"], "source_file": p.get("source_file"),

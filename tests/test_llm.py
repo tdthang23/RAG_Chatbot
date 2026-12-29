@@ -44,6 +44,8 @@ def test_local_generator_no_cloud_or_verifier(monkeypatch):
     assert payload["model"]=="qwen3.5:4b-q4_K_M"
     assert payload["think"] is False and payload["stream"] is False
     assert "format" not in payload
+    assert "Bộ Giáo dục và Đào tạo" in payload["messages"][0]["content"]
+    assert "quy định riêng của một trường" in payload["messages"][0]["content"]
     assert not hasattr(client,"verify_claim") and not hasattr(client,"verify_answer")
 
 

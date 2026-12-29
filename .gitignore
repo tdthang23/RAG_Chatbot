@@ -19,3 +19,6 @@ data/processed/*
 data/index/*
 !data/index/.gitkeep
 data/metadata/registry.csv
+
+# Keep evaluation outputs local; QA benchmark and manifest are tracked.
+data/evaluation/results/

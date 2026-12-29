@@ -22,9 +22,21 @@ def config(path: str = "config.yaml") -> dict:
 def passages(path: str | Path) -> list[dict]:
     p = Path(path)
     if not p.exists():
-        raise FileNotFoundError(f"Chưa có passages.jsonl: {p}. Chạy 'rag-tmu ingest' trước.")
+        raise FileNotFoundError(f"Chưa có passages.jsonl: {p}. Chạy 'python -m tmu_e0 ingest' trước.")
     items = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
     ids = [p["passage_id"] for p in items]
     if len(ids) != len(set(ids)):
         raise ValueError("passages.jsonl chứa passage_id trùng lặp")
+    return items
+
+
+def scoped_passages(cfg: dict) -> list[dict]:
+    """Load corpus for app/CLI; refuse a stale or mixed corpus in MOET mode."""
+    items = passages(Path(cfg["output_dir"]) / "passages.jsonl")
+    if not items:
+        raise ValueError("Kho văn bản chưa có passage. Thêm văn bản Bộ GD&ĐT và chạy ingest.")
+    if cfg.get("source_scope") == "moet":
+        from .ingestion.metadata import MOET_ISSUER
+        if any((p.get("metadata") or {}).get("issuer") != MOET_ISSUER for p in items):
+            raise ValueError("Kho dữ liệu chứa văn bản ngoài phạm vi Bộ GD&ĐT. Chạy ingest và index lại.")
     return items

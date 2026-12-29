@@ -47,7 +47,7 @@ class DenseStore:
         try:
             from qdrant_client import QdrantClient
         except ImportError as exc:
-            raise RuntimeError('Chưa cài Qdrant: pip install -e ".[rag]"') from exc
+            raise RuntimeError('Chưa cài Qdrant: pip install -e ".[all]"') from exc
         Path(path).mkdir(parents=True, exist_ok=True)
         self.db = QdrantClient(path=path)
         self.name = collection
@@ -76,7 +76,7 @@ class Encoder:
         try:
             from sentence_transformers import SentenceTransformer
         except ImportError as exc:
-            raise RuntimeError('Chưa cài embedding: pip install -e ".[rag]"') from exc
+            raise RuntimeError('Chưa cài embedding: pip install -e ".[all]"') from exc
         # Optionally keep embeddings on CPU to leave the 8GB GPU for Ollama.
         self.model = SentenceTransformer(model_name, device=device)
 
@@ -128,10 +128,10 @@ class HybridRetriever:
             manifest = Path(self.cfg["qdrant_path"]).parent / "index_manifest.json"
             if not manifest.exists() or not root.exists() or json.loads(manifest.read_text(encoding="utf-8")).get("corpus_sha256") != hashlib.sha256(root.read_bytes()).hexdigest():
                 self.store.close()
-                raise RuntimeError("Vector index chưa tạo hoặc đã cũ. Chạy 'rag-tmu index' lại.")
+                raise RuntimeError("Vector index chưa tạo hoặc đã cũ. Chạy 'python -m tmu_e0 index' lại.")
             if json.loads(manifest.read_text(encoding="utf-8")).get("model") != self.cfg["model"]:
                 self.store.close()
-                raise RuntimeError("Embedding model khác index. Chạy 'rag-tmu index' lại.")
+                raise RuntimeError("Embedding model khác index. Chạy 'python -m tmu_e0 index' lại.")
 
     def retrieve(self, query: str, limit: int | None = None) -> list[dict]:
         cfg = self.cfg

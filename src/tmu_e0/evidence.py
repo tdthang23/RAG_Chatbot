@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import json
 import re
+from urllib.parse import urlsplit
 from typing import Any, Mapping, Sequence
 
 
@@ -25,6 +26,7 @@ class SourceCard:
     snippet: str
     first_pdf_page: int | None
     extraction_methods: tuple[str, ...]
+    source_url: str | None = None
 
 
 def load_documents(path: str | Path) -> dict[str, dict]:
@@ -129,6 +131,22 @@ def _document_meta(doc: Mapping[str, Any] | None) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+def official_source_url(value: Any) -> str | None:
+    """Only show HTTP(S) URLs from known Vietnamese government domains."""
+    url = str(value or "").strip()
+    try:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").lower()
+        if parts.scheme in {"http", "https"} and not parts.username and not parts.password and any(
+            host == domain or host.endswith("." + domain)
+            for domain in ("moet.gov.vn", "chinhphu.vn", "vbpl.vn")
+        ):
+            return url
+    except ValueError:
+        pass
+    return None
+
+
 def build_source_cards(passages: Sequence[Mapping[str, Any]], documents: Mapping[str, dict]) -> list[SourceCard]:
     cards: list[SourceCard] = []
     for i, passage in enumerate(passages, start=1):
@@ -154,6 +172,7 @@ def build_source_cards(passages: Sequence[Mapping[str, Any]], documents: Mapping
             snippet=str(passage.get("raw_text") or passage.get("text") or "").strip(),
             first_pdf_page=first_page,
             extraction_methods=tuple(str(x) for x in (passage.get("extraction_methods") or [])),
+            source_url=official_source_url(meta.get("source_url") or passage_meta.get("source_url")),
         ))
     return cards
 

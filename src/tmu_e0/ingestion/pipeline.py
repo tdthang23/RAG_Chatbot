@@ -7,7 +7,7 @@ from pathlib import Path
 from .pdf_reader import read_pdf
 from .word_reader import read_docx
 from .excel_reader import read_excel
-from .metadata import extract_metadata, load_registry, merge_reviewed_metadata
+from .metadata import MOET_ISSUER, extract_metadata, load_registry, merge_reviewed_metadata
 from .structure import passages_from_units
 
 EXTENSIONS = {".pdf", ".docx", ".xlsx", ".xlsm", ".xls"}
@@ -41,6 +41,8 @@ def build(cfg: dict) -> dict:
     docs = []
     passages = []
     errors = []
+    excluded = []
+    moet_only = cfg.get("source_scope") == "moet"
     warnings = []
     by_type: dict[str, int] = {}
     ocr_pages = 0
@@ -60,7 +62,16 @@ def build(cfg: dict) -> dict:
                 extraction = read_excel(path, cfg.get("excel", {}))
             text = "\n".join(u.text for u in extraction.units)
             meta = extract_metadata(text) if ext not in (".xlsx", ".xlsm", ".xls") else extract_metadata("\n".join(u.text for u in extraction.units[:20]))
+            auto_issuer = meta.get("issuer")
             meta = merge_reviewed_metadata(meta, registry, rel)
+            # An unreviewed registry may enrich metadata, but cannot admit
+            # an otherwise unidentified/non-Ministry document into this corpus.
+            if moet_only and (meta.get("issuer") != MOET_ISSUER or (
+                auto_issuer != MOET_ISSUER and meta.get("verification_status") != "verified"
+            )):
+                excluded.append({"source_file": rel, "issuer": meta.get("issuer"),
+                                 "reason": "Chưa xác định văn bản do Bộ GD&ĐT ban hành; kiểm tra hoặc duyệt registry."})
+                continue
             doc_record = {
                 "document_id": doc_id,
                 "version_id": version_id,
@@ -109,6 +120,8 @@ def build(cfg: dict) -> dict:
                     "extraction_methods": p["extraction_methods"],
                     "metadata": {
                         "document_number": meta.get("document_number"),
+                        "title": meta.get("title"),
+                        "source_url": meta.get("source_url"),
                         "issuer": meta.get("issuer"),
                         "effective_from": meta.get("effective_from"),
                         "effective_to": meta.get("effective_to"),
@@ -137,12 +150,16 @@ def build(cfg: dict) -> dict:
     )
     _write_jsonl(output_dir / "errors.jsonl", errors)
     _write_jsonl(output_dir / "warnings.jsonl", warnings)
+    _write_jsonl(output_dir / "excluded.jsonl", excluded)
     report = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "input_dir": str(input_dir),
         "files_discovered": len(files),
         "documents_ok": len(docs),
         "documents_failed": len(errors),
+        "documents_excluded": len(excluded),
+        "excluded_files": [e["source_file"] for e in excluded],
+        "source_scope": cfg.get("source_scope", "all"),
         "passages": len(passages),
         "pages_ocr": ocr_pages,
         "by_extension": by_type,

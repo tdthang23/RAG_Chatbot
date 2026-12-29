@@ -1,3 +1,4 @@
+source_scope: moet # Chỉ nhận văn bản do Bộ GD&ĐT ban hành
 input_dir: data/raw
 metadata_registry: data/metadata/registry.csv
 output_dir: data/processed
@@ -21,7 +22,7 @@ retrieval:
   model: BAAI/bge-m3
   device: cuda  # RTX 5060: dùng GPU để encode BGE-M3; đổi cpu nếu thiếu VRAM
   qdrant_path: data/index/qdrant
-  collection: tmu_passages
+  collection: tmu_passages # Giữ tên collection cũ; index lại từ corpus Bộ GD&ĐT
   dense_k: 20
   sparse_k: 20
   candidate_k: 30
