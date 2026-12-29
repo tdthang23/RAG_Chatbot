@@ -1,0 +1,44 @@
+input_dir: data/raw
+metadata_registry: data/metadata/registry.csv
+output_dir: data/processed
+
+pdf:
+  ocr_mode: auto
+  ocr_language: vie+eng
+  ocr_dpi: 220
+  min_native_chars: 35
+  tesseract_cmd: 'C:\Program Files\Tesseract-OCR\tesseract.exe'
+chunking:
+  parsing_level: article      # Chapter/Article only; never parse clauses/points
+  max_chars: 1500             # Keep an entire short Article/list together
+  overlap_chars: 120         # Only for very long individual source lines
+excel:
+  header_row: 1
+quality:
+  min_passage_chars: 12
+
+retrieval:
+  model: BAAI/bge-m3
+  device: cuda  # RTX 5060: dùng GPU để encode BGE-M3; đổi cpu nếu thiếu VRAM
+  qdrant_path: data/index/qdrant
+  collection: tmu_passages
+  dense_k: 20
+  sparse_k: 20
+  candidate_k: 30
+  top_k: 5
+  expand_semantic_groups: true   # Recover siblings when a very long list is split
+  expansion_max_chars: 3500     # Additional retrieved list context budget
+  expansion_max_passages: 8     # Overall evidence passages after expansion
+  rrf_k: 60
+  batch_size: 4
+
+# E0 only: Qwen3.5-4B Local via Ollama; no cloud API keys.
+llm:
+  model: qwen3.5:4b-q4_K_M
+  base_url: http://127.0.0.1:11434
+  num_ctx: 8192
+  temperature: 0
+  think: false
+  timeout: 240
+  keep_alive: 5m
+  generator_tokens: 900
